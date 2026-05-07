@@ -1,0 +1,878 @@
+
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Ember Oak Full Site Preview",
+  "schemaVersion": 1,
+  "description": "Live preview of the upgraded EMBER & OAK website with all 9 subpages, working forms, Stripe-style gift card checkout, account login, Google Maps placeholder, and full hospitality template structure. Click nav links to explore. This is the front-end shape of what the Next.js repo will build."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMBER & OAK — Full Site Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --charcoal: #0e0b09;
+    --espresso: #1a1208;
+    --walnut: #2c1f0f;
+    --gold: #c9a96e;
+    --gold-light: #e8cfa0;
+    --ember: #d4622a;
+    --ember-glow: #f07d3b;
+    --cream: #f0e8d8;
+    --cream-dim: #c4b49a;
+    --burgundy: #4a1420;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--charcoal);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;min-height:100vh}
+
+  /* ── PAGE ROUTER ── */
+  .page{display:none;animation:pageFade .6s ease}
+  .page.active{display:block}
+  @keyframes pageFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── NAV ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 48px;display:flex;align-items:center;justify-content:space-between;transition:background .6s,padding .4s;background:rgba(14,11,9,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,169,110,0.1)}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:500;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;cursor:pointer}
+  .nav-logo span{color:var(--cream-dim);font-weight:300}
+  .nav-links{display:flex;gap:32px}
+  .nav-links a{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream-dim);text-decoration:none;transition:color .3s;cursor:pointer}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold)}
+  .nav-actions{display:flex;gap:14px;align-items:center}
+  .nav-icon{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-dim);text-decoration:none;cursor:pointer;padding:6px 10px;transition:color .3s}
+  .nav-icon:hover{color:var(--gold)}
+  .nav-cta{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--charcoal);background:var(--gold);padding:11px 22px;text-decoration:none;cursor:pointer;transition:background .3s,letter-spacing .3s;border:none;font-family:inherit}
+  .nav-cta:hover{background:var(--gold-light);letter-spacing:.26em}
+
+  /* ── HERO ── */
+  #hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--charcoal)}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 50%,rgba(90,40,15,0.55) 0%,transparent 70%),radial-gradient(ellipse 50% 70% at 30% 60%,rgba(45,20,8,0.7) 0%,transparent 60%),radial-gradient(ellipse 100% 100% at 50% 50%,rgba(26,18,8,0.9) 30%,var(--charcoal) 100%)}
+  .fire-glow{position:absolute;bottom:-20%;left:50%;transform:translateX(-50%);width:800px;height:500px;background:radial-gradient(ellipse at 50% 80%,rgba(180,80,20,0.35) 0%,rgba(120,40,10,0.15) 40%,transparent 70%);animation:flicker 4s ease-in-out infinite;filter:blur(30px)}
+  @keyframes flicker{0%,100%{opacity:.8;transform:translateX(-50%) scaleX(1)}33%{opacity:1;transform:translateX(-50%) scaleX(1.05)}66%{opacity:.7;transform:translateX(-50%) scaleX(.96)}}
+  .hero-content{position:relative;z-index:10;text-align:center;padding:0 40px}
+  .hero-eyebrow{font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
+  .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,7rem);font-weight:300;line-height:.95;color:var(--cream);margin:20px 0 10px}
+  .hero-title em{font-style:italic;color:var(--gold-light)}
+  .hero-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2vw,1.5rem);font-weight:300;font-style:italic;color:var(--cream-dim);letter-spacing:.08em;margin-bottom:44px}
+  .hero-cta-group{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .btn-primary{display:inline-block;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--charcoal);background:var(--gold);padding:14px 36px;text-decoration:none;cursor:pointer;border:none;font-family:inherit;transition:letter-spacing .4s,background .3s}
+  .btn-primary:hover{letter-spacing:.34em;background:var(--gold-light)}
+  .btn-ghost{display:inline-block;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cream-dim);border:1px solid rgba(201,169,110,0.35);padding:14px 36px;text-decoration:none;cursor:pointer;background:none;font-family:inherit;transition:border-color .4s,color .4s}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ── SECTION ── */
+  section{position:relative}
+  .section-inner{max-width:1280px;margin:0 auto;padding:0 48px}
+  .section-label{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .section-label::before{content:'';display:block;width:28px;height:1px;background:var(--gold);flex-shrink:0}
+  .section-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,4.5vw,4rem);font-weight:300;line-height:1.05;color:var(--cream)}
+  .section-heading em{font-style:italic;color:var(--gold-light)}
+
+  /* ── PAGE HEADERS ── */
+  .page-header{padding:160px 0 80px;background:linear-gradient(180deg,var(--espresso) 0%,var(--charcoal) 100%);text-align:center;position:relative;overflow:hidden}
+  .page-header::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(212,98,42,0.06) 0%,transparent 70%)}
+  .page-header-eyebrow{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;position:relative}
+  .page-header-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.6rem,5vw,4.5rem);font-weight:300;color:var(--cream);line-height:1.05;position:relative}
+  .page-header-title em{font-style:italic;color:var(--gold-light)}
+  .page-header-sub{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:var(--cream-dim);margin-top:18px;position:relative}
+
+  /* ── HOME: CUTS PREVIEW ── */
+  #cuts-preview{padding:120px 0;background:var(--espresso)}
+  .cuts-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:60px}
+  .cuts-intro{padding-right:60px;display:flex;flex-direction:column;justify-content:center}
+  .cuts-body{font-size:.92rem;line-height:1.85;color:var(--cream-dim);margin-top:24px}
+  .cut-item{display:grid;grid-template-columns:1fr auto;align-items:end;padding:28px 0;border-bottom:1px solid rgba(201,169,110,0.12);cursor:pointer;transition:padding-left .4s}
+  .cut-item:hover{padding-left:10px}
+  .cut-item:first-child{border-top:1px solid rgba(201,169,110,0.12)}
+  .cut-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--cream)}
+  .cut-item:hover .cut-name{color:var(--gold-light)}
+  .cut-desc{font-size:.72rem;letter-spacing:.1em;color:var(--cream-dim);margin-top:4px}
+  .cut-weight{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--gold);text-align:right}
+  .cut-price{font-size:.7rem;letter-spacing:.1em;color:var(--cream-dim);text-align:right;margin-top:2px}
+
+  /* ── MENU PAGE ── */
+  .menu-page{padding:80px 0 140px;background:var(--charcoal)}
+  .menu-categories{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:40px 0 60px;padding-bottom:30px;border-bottom:1px solid rgba(201,169,110,0.1)}
+  .menu-cat-btn{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cream-dim);background:none;border:1px solid rgba(201,169,110,0.2);padding:10px 20px;cursor:pointer;font-family:inherit;transition:all .3s}
+  .menu-cat-btn:hover,.menu-cat-btn.active{color:var(--charcoal);background:var(--gold);border-color:var(--gold)}
+  .menu-section{margin-bottom:80px}
+  .menu-section h3{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--cream);text-align:center;margin-bottom:8px}
+  .menu-section h3 em{font-style:italic;color:var(--gold-light)}
+  .menu-section-sub{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:40px}
+  .menu-items{display:grid;grid-template-columns:1fr 1fr;gap:30px 60px;max-width:1100px;margin:0 auto}
+  .menu-item{padding-bottom:24px;border-bottom:1px dashed rgba(201,169,110,0.15)}
+  .menu-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:6px}
+  .menu-item-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--cream)}
+  .menu-item-price{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--gold);white-space:nowrap}
+  .menu-item-desc{font-size:.78rem;line-height:1.7;color:var(--cream-dim)}
+  .menu-item-tags{display:flex;gap:10px;margin-top:10px}
+  .menu-tag{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,169,110,0.3);padding:3px 8px}
+
+  /* ── RESERVATION FORM ── */
+  .reservation-page{padding:80px 0 140px;background:var(--charcoal)}
+  .reservation-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1100px;margin:60px auto 0}
+  .reservation-info p{font-size:.92rem;line-height:1.9;color:var(--cream-dim);margin-bottom:18px}
+  .info-block{margin-top:36px;padding-top:32px;border-top:1px solid rgba(201,169,110,0.1)}
+  .info-block-label{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .info-block-value{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream);line-height:1.5}
+  .form-card{background:rgba(26,18,8,0.6);border:1px solid rgba(201,169,110,0.15);padding:44px 40px;backdrop-filter:blur(10px)}
+  .form-row{margin-bottom:22px}
+  .form-row.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-label{display:block;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .form-input,.form-select,.form-textarea{width:100%;background:rgba(14,11,9,0.8);border:1px solid rgba(201,169,110,0.2);padding:13px 16px;color:var(--cream);font-family:'Jost',sans-serif;font-size:.85rem;letter-spacing:.04em;outline:none;transition:border-color .3s}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold)}
+  .form-textarea{resize:vertical;min-height:90px;font-family:inherit}
+  .form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23c9a96e' d='M6 8L0 0h12z'/></svg>");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+  .form-submit{width:100%;background:var(--gold);border:none;padding:16px;color:var(--charcoal);font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;cursor:pointer;transition:background .3s,letter-spacing .4s;margin-top:8px}
+  .form-submit:hover{background:var(--gold-light);letter-spacing:.34em}
+  .form-success{display:none;padding:18px;background:rgba(201,169,110,0.1);border:1px solid var(--gold);color:var(--gold-light);font-size:.85rem;text-align:center;margin-top:16px;font-family:'Cormorant Garamond',serif;font-style:italic}
+  .form-success.show{display:block}
+
+  /* ── PRIVATE DINING ── */
+  .private-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+  .room-card{background:rgba(26,18,8,0.5);border:1px solid rgba(201,169,110,0.1);padding:36px 30px;transition:border-color .4s,transform .4s;cursor:pointer}
+  .room-card:hover{border-color:var(--gold);transform:translateY(-4px)}
+  .room-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--gold);opacity:.6;margin-bottom:14px}
+  .room-name{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--cream);margin-bottom:14px}
+  .room-meta{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .room-desc{font-size:.85rem;line-height:1.85;color:var(--cream-dim);margin-bottom:22px}
+  .room-features{font-size:.72rem;color:var(--cream-dim)}
+  .room-features li{padding:6px 0;border-bottom:1px solid rgba(201,169,110,0.08);list-style:none;display:flex;align-items:center;gap:10px}
+  .room-features li::before{content:'◆';color:var(--gold);font-size:.5rem}
+
+  /* ── ABOUT / CHEF ── */
+  .about-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;align-items:start}
+  .about-portrait{height:560px;background:linear-gradient(135deg,rgba(44,31,15,0.9) 0%,rgba(26,18,8,0.95) 100%),repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(201,169,110,0.02) 10px,rgba(201,169,110,0.02) 11px);border:1px solid rgba(201,169,110,0.1);position:relative}
+  .about-portrait::before{content:'';position:absolute;top:30px;left:30px;right:30px;bottom:30px;border:1px solid rgba(201,169,110,0.15)}
+  .about-portrait-text{position:absolute;bottom:50px;left:50px;right:50px}
+  .about-portrait .chef-title-tag{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .about-portrait .chef-name{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--cream);line-height:1.1}
+  .about-portrait .chef-origin{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--cream-dim);margin-top:6px}
+  .about-text p{font-size:.92rem;line-height:1.9;color:var(--cream-dim);margin-bottom:20px}
+  .about-text h2{margin-bottom:30px}
+  .accolade-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px;padding-top:32px;border-top:1px solid rgba(201,169,110,0.15)}
+  .accolade-item{padding:18px 20px;background:rgba(201,169,110,0.04);border:1px solid rgba(201,169,110,0.1)}
+  .accolade-item-name{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .accolade-item-year{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.85rem;color:var(--cream-dim)}
+
+  /* ── GALLERY PAGE ── */
+  .gallery-full{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:60px}
+  .gallery-tile{height:280px;position:relative;overflow:hidden;cursor:pointer;border:1px solid rgba(201,169,110,0.08)}
+  .gallery-tile-bg{position:absolute;inset:0;transition:transform .8s}
+  .gallery-tile:hover .gallery-tile-bg{transform:scale(1.05)}
+  .gallery-tile-label{position:absolute;bottom:18px;left:20px;font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--cream);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;z-index:2}
+  .gallery-tile:hover .gallery-tile-label{opacity:1;transform:translateY(0)}
+  .gt1{background:radial-gradient(ellipse at 40% 60%,rgba(180,70,20,0.5) 0%,rgba(44,31,15,0.9) 50%,rgba(14,11,9,1) 100%)}
+  .gt2{background:radial-gradient(ellipse at 60% 40%,rgba(100,60,20,0.6) 0%,rgba(26,18,8,0.95) 100%)}
+  .gt3{background:radial-gradient(ellipse at 50% 50%,rgba(74,20,32,0.5) 0%,rgba(14,11,9,1) 80%)}
+  .gt4{background:radial-gradient(ellipse at 30% 70%,rgba(120,80,30,0.5) 0%,rgba(26,18,8,0.95) 80%)}
+  .gt5{background:radial-gradient(ellipse at 70% 30%,rgba(160,90,20,0.5) 0%,rgba(14,11,9,1) 80%)}
+  .gt6{background:radial-gradient(ellipse at 50% 30%,rgba(180,80,30,0.4) 0%,rgba(44,31,15,0.9) 70%)}
+  .gt7{background:radial-gradient(ellipse at 60% 60%,rgba(74,20,32,0.6) 0%,rgba(14,11,9,1) 80%)}
+  .gt8{background:radial-gradient(ellipse at 40% 50%,rgba(120,80,30,0.4) 0%,rgba(26,18,8,0.95) 100%)}
+  .gt9{background:radial-gradient(ellipse at 50% 70%,rgba(180,80,20,0.5) 0%,rgba(44,31,15,0.9) 60%,rgba(14,11,9,1) 100%)}
+  .gallery-icon-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.4rem;color:rgba(201,169,110,0.35);text-align:center;padding:20px;line-height:1.3}
+
+  /* ── CONTACT PAGE ── */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1100px;margin:60px auto 0}
+  .contact-info{padding-right:20px}
+  .contact-block{margin-bottom:36px;padding-bottom:32px;border-bottom:1px solid rgba(201,169,110,0.1)}
+  .contact-block:last-child{border-bottom:none}
+  .contact-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);color:var(--gold);font-size:.9rem;margin-bottom:14px}
+
+  /* ── GIFT CARDS ── */
+  .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+  .gift-card{background:linear-gradient(135deg,rgba(74,20,32,0.4) 0%,rgba(14,11,9,0.95) 100%);border:1px solid rgba(201,169,110,0.2);padding:40px 32px;text-align:center;cursor:pointer;transition:border-color .4s,transform .4s;position:relative;overflow:hidden}
+  .gift-card:hover{border-color:var(--gold);transform:translateY(-4px)}
+  .gift-card.selected{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,169,110,0.15) 0%,rgba(74,20,32,0.4) 100%)}
+  .gift-card-monogram{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:rgba(201,169,110,0.18);margin-bottom:14px}
+  .gift-amount{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:300;color:var(--cream);line-height:1}
+  .gift-label{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:14px}
+  .stripe-checkout-card{margin-top:40px;background:rgba(26,18,8,0.6);border:1px solid rgba(201,169,110,0.15);padding:36px;max-width:520px;margin-left:auto;margin-right:auto}
+  .stripe-mock-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:12px 14px;background:rgba(14,11,9,0.8);border:1px solid rgba(201,169,110,0.15);font-size:.78rem;color:var(--cream-dim)}
+  .stripe-mock-row .label{color:var(--cream-dim);min-width:80px;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+  .stripe-badge{display:inline-block;font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cream-dim);margin-top:14px}
+
+  /* ── ACCOUNT PAGE ── */
+  .account-wrap{max-width:480px;margin:80px auto 0;background:rgba(26,18,8,0.6);border:1px solid rgba(201,169,110,0.15);padding:50px 44px}
+  .account-tabs{display:flex;border-bottom:1px solid rgba(201,169,110,0.15);margin-bottom:30px}
+  .account-tab{flex:1;padding:14px;text-align:center;font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cream-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .3s,border-color .3s}
+  .account-tab.active{color:var(--gold);border-color:var(--gold)}
+  .account-form{display:none}
+  .account-form.active{display:block}
+  .oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+  .oauth-btn{padding:12px;background:rgba(14,11,9,0.6);border:1px solid rgba(201,169,110,0.2);color:var(--cream-dim);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:border-color .3s,color .3s}
+  .oauth-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--cream-dim);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(201,169,110,0.15)}
+
+  /* ── LOCATION / MAP ── */
+  .location-page{padding:80px 0 140px;background:var(--walnut)}
+  .location-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;margin-top:60px}
+  .location-info-list{display:flex;flex-direction:column;gap:32px;margin-top:30px}
+  .location-block .label{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .location-block .value{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream);line-height:1.5}
+  .location-block .sub{font-size:.78rem;color:var(--cream-dim);margin-top:4px;line-height:1.6}
+  .hours-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+  .hour-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--cream-dim);padding:6px 0;border-bottom:1px solid rgba(201,169,110,0.08)}
+  .hour-row .day{color:var(--cream)}
+  .map-canvas{height:540px;background:linear-gradient(135deg,#1a2820 0%,#0f1a14 100%);border:1px solid rgba(201,169,110,0.15);position:relative;overflow:hidden}
+  .map-grid-overlay{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(201,169,110,0.06) 0px,rgba(201,169,110,0.06) 1px,transparent 1px,transparent 50px),repeating-linear-gradient(90deg,rgba(201,169,110,0.06) 0px,rgba(201,169,110,0.06) 1px,transparent 1px,transparent 50px)}
+  .map-roads{position:absolute;inset:0}
+  .map-road{position:absolute;background:rgba(201,169,110,0.18)}
+  .map-road.r1{top:30%;left:0;right:0;height:8px}
+  .map-road.r2{top:65%;left:0;right:0;height:6px}
+  .map-road.r3{top:0;bottom:0;left:35%;width:6px}
+  .map-road.r4{top:0;bottom:0;left:72%;width:8px}
+  .map-road.r5{top:50%;left:30%;right:25%;height:3px;transform:rotate(-12deg);transform-origin:left}
+  .map-pin{position:absolute;top:48%;left:46%;transform:translate(-50%,-100%);z-index:5}
+  .map-pin-dot{width:18px;height:18px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 6px rgba(212,98,42,0.3),0 0 24px 8px rgba(212,98,42,0.5);animation:pinPulse 2s ease-in-out infinite;margin:0 auto}
+  @keyframes pinPulse{0%,100%{box-shadow:0 0 0 6px rgba(212,98,42,0.3),0 0 24px 8px rgba(212,98,42,0.5)}50%{box-shadow:0 0 0 14px rgba(212,98,42,0.15),0 0 40px 12px rgba(212,98,42,0.4)}}
+  .map-pin-tag{margin-top:10px;background:var(--charcoal);border:1px solid var(--gold);padding:6px 14px;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);white-space:nowrap;text-align:center}
+  .map-overlay-card{position:absolute;bottom:20px;left:20px;right:20px;background:rgba(14,11,9,0.92);backdrop-filter:blur(10px);border:1px solid rgba(201,169,110,0.2);padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .map-overlay-text .l1{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream)}
+  .map-overlay-text .l2{font-size:.7rem;color:var(--cream-dim);margin-top:2px}
+  .map-overlay-btn{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--charcoal);background:var(--gold);padding:10px 20px;text-decoration:none;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
+  .map-attribution{position:absolute;top:14px;right:14px;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,169,110,0.5);background:rgba(14,11,9,0.7);padding:5px 10px;border:1px solid rgba(201,169,110,0.2)}
+
+  /* ── REVIEWS ── */
+  .reviews-page-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+  .review-card{background:rgba(14,11,9,0.6);border:1px solid rgba(201,169,110,0.1);padding:38px 34px;position:relative;backdrop-filter:blur(10px);transition:border-color .4s,transform .4s}
+  .review-card:hover{border-color:rgba(201,169,110,0.3);transform:translateY(-5px)}
+  .review-card::before{content:'\201C';font-family:'Cormorant Garamond',serif;font-size:4.5rem;color:var(--gold);opacity:.2;position:absolute;top:14px;left:24px;line-height:1}
+  .review-text{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;line-height:1.7;color:var(--cream);margin:14px 0 24px;position:relative}
+  .reviewer-name{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+  .reviewer-title{font-size:.65rem;letter-spacing:.1em;color:var(--cream-dim);margin-top:4px}
+  .reviewer-stars{display:flex;gap:3px;margin-bottom:6px}
+  .reviewer-stars svg{width:11px;height:11px;color:var(--gold)}
+
+  /* ── FOOTER ── */
+  footer{background:var(--charcoal);border-top:1px solid rgba(201,169,110,0.12);padding:70px 0 40px;margin-top:80px}
+  .footer-inner{max-width:1280px;margin:0 auto;padding:0 48px}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:50px;margin-bottom:50px}
+  .footer-brand .logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:500;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+  .footer-brand p{font-size:.8rem;line-height:1.8;color:var(--cream-dim);max-width:260px}
+  .footer-col h4{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .footer-col a{display:block;font-size:.8rem;color:var(--cream-dim);text-decoration:none;margin-bottom:10px;cursor:pointer;transition:color .3s}
+  .footer-col a:hover{color:var(--cream)}
+  .footer-col p{font-size:.8rem;color:var(--cream-dim);line-height:1.7;margin-bottom:8px}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:36px;border-top:1px solid rgba(201,169,110,0.08)}
+  .footer-copy{font-size:.65rem;letter-spacing:.1em;color:var(--cream-dim);opacity:.5}
+  .footer-tagline{font-family:'Cormorant Garamond',serif;font-size:.9rem;font-style:italic;color:var(--cream-dim);opacity:.5}
+  .newsletter-row{display:flex;gap:0;border:1px solid rgba(201,169,110,0.25);margin-top:14px}
+  .newsletter-row input{flex:1;background:rgba(14,11,9,0.8);border:none;padding:12px 14px;color:var(--cream);font-size:.78rem;font-family:inherit;outline:none}
+  .newsletter-row button{background:var(--gold);border:none;padding:12px 18px;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--charcoal);cursor:pointer;font-family:inherit}
+
+  /* ── PREVIEW BANNER ── */
+  .preview-banner{position:fixed;top:0;left:0;right:0;background:rgba(212,98,42,0.95);color:var(--charcoal);text-align:center;padding:8px 16px;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;z-index:5000;font-weight:500}
+  .preview-banner b{font-weight:600}
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:900px){
+    nav{padding:16px 20px}
+    .nav-links{display:none}
+    .section-inner{padding:0 20px}
+    .cuts-grid,.about-grid,.reservation-grid,.contact-grid,.location-grid{grid-template-columns:1fr;gap:50px}
+    .cuts-intro{padding-right:0}
+    .private-rooms,.gift-grid,.gallery-full,.reviews-page-grid{grid-template-columns:1fr}
+    .menu-items{grid-template-columns:1fr}
+    .footer-top{grid-template-columns:1fr 1fr;gap:30px}
+    .form-row.split{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-banner"><b>LIVE PREVIEW</b> · Click nav links to explore subpages · Forms are placeholders ready for backend wiring</div>
+
+<!-- NAV -->
+<nav id="main-nav" style="top:34px">
+  <div class="nav-logo" data-route="home">Ember <span>&</span> Oak</div>
+  <div class="nav-links">
+    <a data-route="home">Home</a>
+    <a data-route="menu">Menu</a>
+    <a data-route="reservations">Reservations</a>
+    <a data-route="private">Private Dining</a>
+    <a data-route="about">About</a>
+    <a data-route="gallery">Gallery</a>
+    <a data-route="gifts">Gift Cards</a>
+    <a data-route="contact">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a class="nav-icon" data-route="account">Account</a>
+    <a class="nav-cta" data-route="reservations">Reserve</a>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page active" data-page="home">
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="fire-glow"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Sandton · Johannesburg · Est. MMX</p>
+      <h1 class="hero-title">Forged<br>in <em>Fire.</em><br>Served<br>in Silence.</h1>
+      <p class="hero-sub">The art of the perfect cut, mastered over decades of quiet devotion.</p>
+      <div class="hero-cta-group">
+        <a class="btn-primary" data-route="reservations">Reserve Your Evening</a>
+        <a class="btn-ghost" data-route="menu">Explore the Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="cuts-preview">
+    <div class="section-inner">
+      <div class="cuts-grid">
+        <div class="cuts-intro">
+          <div class="section-label">Signature Cuts</div>
+          <h2 class="section-heading">A Selection<br>Curated for <em>Those</em><br>Who Know.</h2>
+          <p class="cuts-body">Every cut at Ember & Oak is sourced from a single, carefully selected farm. No menus written in haste. No compromises made in silence.</p>
+          <p class="cuts-body" style="margin-top:0">Our cuts change with the season. Our standard never does.</p>
+          <div style="margin-top:38px"><a class="btn-ghost" data-route="menu">View Full Menu</a></div>
+        </div>
+        <div class="cuts-list">
+          <div class="cut-item"><div><div class="cut-name">Côte de Bœuf</div><div class="cut-desc">45-Day Dry-Aged · Bone-In Ribeye</div></div><div><div class="cut-weight">1.2 kg</div><div class="cut-price">R 2 850</div></div></div>
+          <div class="cut-item"><div><div class="cut-name">The Black Label</div><div class="cut-desc">Wagyu A5 Striploin · Japanese Import</div></div><div><div class="cut-weight">300 g</div><div class="cut-price">R 3 400</div></div></div>
+          <div class="cut-item"><div><div class="cut-name">Chateaubriand</div><div class="cut-desc">Prime Centre-Cut Tenderloin · Béarnaise</div></div><div><div class="cut-weight">600 g</div><div class="cut-price">R 2 200</div></div></div>
+          <div class="cut-item"><div><div class="cut-name">The Ember Tomahawk</div><div class="cut-desc">60-Day Aged · Long-Bone Ribeye</div></div><div><div class="cut-weight">1.6 kg</div><div class="cut-price">R 3 950</div></div></div>
+          <div class="cut-item"><div><div class="cut-name">Heritage T-Bone</div><div class="cut-desc">Free-Range Karoo Beef · Smoked Butter</div></div><div><div class="cut-weight">900 g</div><div class="cut-price">R 1 950</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:140px 0;background:var(--charcoal);text-align:center">
+    <div class="section-inner">
+      <div class="section-label" style="justify-content:center"><span style="margin-right:14px">Guest Reputation</span></div>
+      <h2 class="section-heading" style="margin-bottom:50px">Earned in <em>Every Silence</em><br>After the First Bite.</h2>
+      <div class="reviews-page-grid">
+        <div class="review-card"><div class="reviewer-stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p class="review-text">There is a moment — somewhere between the first cut and the last sip of Bordeaux — where time simply stops.</p><div class="reviewer-name">Thabo M.</div><div class="reviewer-title">CEO, Johannesburg</div></div>
+        <div class="review-card"><div class="reviewer-stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p class="review-text">I have dined in Paris, Tokyo, and New York. The Tomahawk here silenced every memory I had of every other table.</p><div class="reviewer-name">Natasha V.</div><div class="reviewer-title">Hospitality Director, Cape Town</div></div>
+        <div class="review-card"><div class="reviewer-stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p class="review-text">The room breathes differently here. Warm, dark, unhurried. Perfection in every detail.</p><div class="reviewer-name">Rajan P.</div><div class="reviewer-title">Private Equity Partner</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ MENU ═══════════════ -->
+<div class="page" data-page="menu">
+  <div class="page-header">
+    <div class="page-header-eyebrow">The Menu</div>
+    <h1 class="page-header-title">Curated by <em>Fire.</em><br>Served with Reverence.</h1>
+    <p class="page-header-sub">Seasonal · Thoughtfully sourced · Quietly perfect</p>
+  </div>
+  <div class="menu-page">
+    <div class="section-inner">
+      <div class="menu-categories">
+        <button class="menu-cat-btn active">All</button>
+        <button class="menu-cat-btn">Signature Cuts</button>
+        <button class="menu-cat-btn">Smaller Plates</button>
+        <button class="menu-cat-btn">From the Sea</button>
+        <button class="menu-cat-btn">Sides</button>
+        <button class="menu-cat-btn">Desserts</button>
+        <button class="menu-cat-btn">Wine</button>
+      </div>
+
+      <div class="menu-section">
+        <h3>Signature <em>Cuts</em></h3>
+        <div class="menu-section-sub">Dry-Aged · Charcoal-Crusted · Tableside Presentation</div>
+        <div class="menu-items">
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Côte de Bœuf</div><div class="menu-item-price">R 2 850</div></div><div class="menu-item-desc">45-day dry-aged bone-in ribeye, slow-charred over Josper coals, finished with bone marrow butter.</div><div class="menu-item-tags"><span class="menu-tag">1.2 kg</span><span class="menu-tag">Signature</span></div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">The Black Label</div><div class="menu-item-price">R 3 400</div></div><div class="menu-item-desc">Wagyu A5 striploin imported direct from Kagoshima Prefecture. Tableside sear, salt-finished.</div><div class="menu-item-tags"><span class="menu-tag">300 g</span><span class="menu-tag">Limited</span></div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Chateaubriand</div><div class="menu-item-price">R 2 200</div></div><div class="menu-item-desc">Prime centre-cut tenderloin for two, finished with truffle jus and house béarnaise.</div><div class="menu-item-tags"><span class="menu-tag">For Two</span><span class="menu-tag">600 g</span></div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">The Ember Tomahawk</div><div class="menu-item-price">R 3 950</div></div><div class="menu-item-desc">60-day aged long-bone ribeye, slow-roasted with smoked rosemary marrow.</div><div class="menu-item-tags"><span class="menu-tag">1.6 kg</span><span class="menu-tag">Sharing</span></div></div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <h3>From the <em>Sea</em></h3>
+        <div class="menu-section-sub">Line-Caught · Day Boat · West Coast</div>
+        <div class="menu-items">
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Cape Lobster Tail</div><div class="menu-item-price">R 1 850</div></div><div class="menu-item-desc">Charcoal-grilled with garlic-fennel butter and preserved lemon.</div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Yellowfin Crudo</div><div class="menu-item-price">R 480</div></div><div class="menu-item-desc">Day-boat tuna, citrus oil, smoked salt, micro shiso.</div></div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <h3>The <em>Sides</em></h3>
+        <div class="menu-section-sub">House-Made · Seasonal</div>
+        <div class="menu-items">
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Truffle Pommes Mousseline</div><div class="menu-item-price">R 145</div></div><div class="menu-item-desc">Whipped ratte potato, summer black truffle, cultured butter.</div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Charred Hispi Cabbage</div><div class="menu-item-price">R 125</div></div><div class="menu-item-desc">Burnt anchovy butter, lemon zest, grated cured yolk.</div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">Bone Marrow & Onion</div><div class="menu-item-price">R 165</div></div><div class="menu-item-desc">Roasted marrow, caramelised cipollini, sourdough toast, sea salt.</div></div>
+          <div class="menu-item"><div class="menu-item-top"><div class="menu-item-name">House-Aged Béarnaise</div><div class="menu-item-price">R 65</div></div><div class="menu-item-desc">Tarragon-vinegar reduction, clarified butter, double yolk.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESERVATIONS ═══════════════ -->
+<div class="page" data-page="reservations">
+  <div class="page-header">
+    <div class="page-header-eyebrow">Reserve Your Evening</div>
+    <h1 class="page-header-title">Your Table<br>Awaits in <em>the Fire.</em></h1>
+    <p class="page-header-sub">Confirmation within 2 hours · Same-day requests by phone only</p>
+  </div>
+  <div class="reservation-page">
+    <div class="section-inner">
+      <div class="reservation-grid">
+        <div class="reservation-info">
+          <div class="section-label">Booking Policy</div>
+          <h2 class="section-heading" style="font-size:2rem;margin-bottom:24px">A Few <em>Words</em><br>on the House.</h2>
+          <p>Tables are reserved for two hours. Parties of six or more require a credit card to hold the reservation; cancellations within 24 hours incur a R 250 per-guest fee.</p>
+          <p>For private dining suites, gift-experience bookings, or chef's table seatings, please use the relevant section of our enquiry form.</p>
+          <div class="info-block">
+            <div class="info-block-label">Direct Reservations</div>
+            <div class="info-block-value">+27 11 000 0000</div>
+          </div>
+          <div class="info-block">
+            <div class="info-block-label">Email</div>
+            <div class="info-block-value">reservations@emberandoak.co.za</div>
+          </div>
+        </div>
+
+        <form class="form-card" id="reservation-form" onsubmit="handleSubmit(event,'reservation-success')">
+          <div class="form-row split">
+            <div><label class="form-label">First Name</label><input type="text" class="form-input" required></div>
+            <div><label class="form-label">Last Name</label><input type="text" class="form-input" required></div>
+          </div>
+          <div class="form-row split">
+            <div><label class="form-label">Email</label><input type="email" class="form-input" required></div>
+            <div><label class="form-label">Phone</label><input type="tel" class="form-input" required></div>
+          </div>
+          <div class="form-row split">
+            <div><label class="form-label">Date</label><input type="date" class="form-input" required></div>
+            <div><label class="form-label">Time</label><select class="form-select" required><option value="">Select</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select></div>
+          </div>
+          <div class="form-row split">
+            <div><label class="form-label">Guests</label><select class="form-select" required><option value="">Select</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option><option>6 guests</option><option>7+ (call us)</option></select></div>
+            <div><label class="form-label">Occasion</label><select class="form-select"><option value="">— None —</option><option>Birthday</option><option>Anniversary</option><option>Business</option><option>Celebration</option></select></div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Special Requests</label>
+            <textarea class="form-textarea" placeholder="Dietary requirements, seating preference, allergies..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Request Reservation</button>
+          <div id="reservation-success" class="form-success">Thank you. Your reservation request has been received — confirmation will arrive within 2 hours.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PRIVATE DINING ═══════════════ -->
+<div class="page" data-page="private">
+  <div class="page-header">
+    <div class="page-header-eyebrow">Private Dining</div>
+    <h1 class="page-header-title">Your Table.<br>Your Moment.<br>Your <em>Rules.</em></h1>
+    <p class="page-header-sub">Three suites · Dedicated service · Curated experiences</p>
+  </div>
+  <section style="padding:80px 0 140px;background:var(--charcoal)">
+    <div class="section-inner">
+      <div class="private-rooms">
+        <div class="room-card">
+          <div class="room-num">01</div>
+          <div class="room-name">The Vault</div>
+          <div class="room-meta">Capacity · 8 Guests</div>
+          <div class="room-desc">A subterranean suite with direct wine cellar access, fireplace, bespoke lighting, and curated art.</div>
+          <ul class="room-features"><li>Sommelier-led pairing</li><li>Curated wine cellar access</li><li>Bespoke lighting & music</li><li>Private entrance</li></ul>
+        </div>
+        <div class="room-card">
+          <div class="room-num">02</div>
+          <div class="room-name">The Terrace Room</div>
+          <div class="room-meta">Capacity · 12 Guests</div>
+          <div class="room-desc">An elevated private terrace overlooking Sandton's skyline. Open evenings only, weather permitting.</div>
+          <ul class="room-features"><li>Skyline views</li><li>Open-air dining</li><li>Heated through winter</li><li>Premium AV available</li></ul>
+        </div>
+        <div class="room-card">
+          <div class="room-num">03</div>
+          <div class="room-name">Chef's Table</div>
+          <div class="room-meta">Capacity · 6 Guests</div>
+          <div class="room-desc">Six seats at the heart of our kitchen. A front-row performance of craft, fire, and precision.</div>
+          <ul class="room-features"><li>Curated by Chef Sipho</li><li>9-course tasting menu</li><li>Pairing optional</li><li>Behind-the-scenes access</li></ul>
+        </div>
+      </div>
+
+      <div style="margin-top:80px;text-align:center">
+        <div class="section-label" style="justify-content:center">Enquiry Form</div>
+        <h2 class="section-heading" style="margin-bottom:40px">Plan Your <em>Evening</em></h2>
+      </div>
+
+      <form class="form-card" style="max-width:680px;margin:0 auto" onsubmit="handleSubmit(event,'private-success')">
+        <div class="form-row split">
+          <div><label class="form-label">Full Name</label><input type="text" class="form-input" required></div>
+          <div><label class="form-label">Phone</label><input type="tel" class="form-input" required></div>
+        </div>
+        <div class="form-row split">
+          <div><label class="form-label">Email</label><input type="email" class="form-input" required></div>
+          <div><label class="form-label">Suite</label><select class="form-select" required><option value="">Select Suite</option><option>The Vault</option><option>The Terrace Room</option><option>Chef's Table</option></select></div>
+        </div>
+        <div class="form-row split">
+          <div><label class="form-label">Preferred Date</label><input type="date" class="form-input" required></div>
+          <div><label class="form-label">Guests</label><input type="number" class="form-input" min="2" max="14" required></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Tell us about your evening</label>
+          <textarea class="form-textarea" placeholder="Occasion, preferences, wine list interest, dietary notes..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Enquiry</button>
+        <div id="private-success" class="form-success">Your enquiry has been received. Our private-dining manager will respond within 4 hours.</div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<div class="page" data-page="about">
+  <div class="page-header">
+    <div class="page-header-eyebrow">The Chef · Our Story</div>
+    <h1 class="page-header-title">A Life<br>Spent Earning<br>the <em>Flame.</em></h1>
+  </div>
+  <section style="padding:80px 0 140px;background:var(--charcoal)">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div class="about-portrait">
+          <div class="about-portrait-text">
+            <div class="chef-title-tag">Executive Chef & Co-Founder</div>
+            <div class="chef-name">Sipho<br>Radebe</div>
+            <div class="chef-origin">Soweto · Paris · Sandton</div>
+          </div>
+        </div>
+        <div class="about-text">
+          <div class="section-label">The Chef</div>
+          <h2 class="section-heading" style="font-size:2.4rem">Fire is Not a<br>Method. It is a <em>Discipline.</em></h2>
+          <p>Sipho Radebe did not plan to become one of South Africa's most celebrated chefs. He planned, simply, to understand food. That quiet obsession led him from a butchery in Soweto to the kitchens of Paris, then Lisbon, then back — with everything he had learned folded into a single, definitive vision.</p>
+          <p>Ember & Oak is that vision made real. A steakhouse that does not announce itself, because it has never needed to. The cuts speak. The fire speaks. The silence between courses speaks loudest of all.</p>
+          <p>Chef Sipho's philosophy is as simple as it is uncompromising: the finest beef in the world deserves nothing between it and the fire except experience, attention, and restraint.</p>
+          <div class="accolade-grid">
+            <div class="accolade-item"><div class="accolade-item-name">Eat Out Top 10</div><div class="accolade-item-year">2023, 2024, 2025</div></div>
+            <div class="accolade-item"><div class="accolade-item-name">Wine Spectator</div><div class="accolade-item-year">Award of Excellence · 2024</div></div>
+            <div class="accolade-item"><div class="accolade-item-name">Luxe Africa</div><div class="accolade-item-year">Hospitality Honour · 2025</div></div>
+            <div class="accolade-item"><div class="accolade-item-name">Gourmand World</div><div class="accolade-item-year">Best Steakhouse · 2024</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ GALLERY ═══════════════ -->
+<div class="page" data-page="gallery">
+  <div class="page-header">
+    <div class="page-header-eyebrow">The Experience</div>
+    <h1 class="page-header-title">A Room<br>Built to <em>Remember.</em></h1>
+  </div>
+  <section style="padding:80px 0 140px;background:var(--espresso)">
+    <div class="section-inner">
+      <div class="gallery-full">
+        <div class="gallery-tile"><div class="gallery-tile-bg gt1"></div><div class="gallery-icon-text">The Tomahawk</div><div class="gallery-tile-label">The Tomahawk, Tableside</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt2"></div><div class="gallery-icon-text">Ember & Smoke</div><div class="gallery-tile-label">Josper Grill at Work</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt3"></div><div class="gallery-icon-text">The Cellar</div><div class="gallery-tile-label">750-Label Wine Cellar</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt4"></div><div class="gallery-icon-text">The Dining Room</div><div class="gallery-tile-label">Main Dining Room</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt5"></div><div class="gallery-icon-text">Suite Privé</div><div class="gallery-tile-label">Private Dining Suite</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt6"></div><div class="gallery-icon-text">Côte de Bœuf</div><div class="gallery-tile-label">45-Day Dry-Aged</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt7"></div><div class="gallery-icon-text">The Terrace</div><div class="gallery-tile-label">Sandton Skyline Terrace</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt8"></div><div class="gallery-icon-text">The Bar</div><div class="gallery-tile-label">Whiskey & Cigar Lounge</div></div>
+        <div class="gallery-tile"><div class="gallery-tile-bg gt9"></div><div class="gallery-icon-text">The Pass</div><div class="gallery-tile-label">Chef's Table</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ GIFT CARDS ═══════════════ -->
+<div class="page" data-page="gifts">
+  <div class="page-header">
+    <div class="page-header-eyebrow">Gift Experiences</div>
+    <h1 class="page-header-title">Give an <em>Evening,</em><br>Not a Voucher.</h1>
+    <p class="page-header-sub">Sent by email · Redeemable at any seating · Valid 12 months</p>
+  </div>
+  <section style="padding:80px 0 140px;background:var(--charcoal)">
+    <div class="section-inner">
+      <div class="section-label" style="justify-content:center">Choose an Amount</div>
+      <h2 class="section-heading" style="text-align:center;margin-bottom:10px">Select <em>a Gift</em></h2>
+
+      <div class="gift-grid">
+        <div class="gift-card" onclick="selectGift(this,1500)"><div class="gift-card-monogram">E&O</div><div class="gift-amount">R 1 500</div><div class="gift-label">A Quiet Dinner</div></div>
+        <div class="gift-card selected" onclick="selectGift(this,3500)"><div class="gift-card-monogram">E&O</div><div class="gift-amount">R 3 500</div><div class="gift-label">An Evening for Two</div></div>
+        <div class="gift-card" onclick="selectGift(this,7500)"><div class="gift-card-monogram">E&O</div><div class="gift-amount">R 7 500</div><div class="gift-label">The Full Experience</div></div>
+      </div>
+
+      <div class="stripe-checkout-card">
+        <div class="section-label" style="margin-bottom:18px">Secure Checkout</div>
+        <div class="form-row"><label class="form-label">Recipient Name</label><input type="text" class="form-input" placeholder="Who is this for?"></div>
+        <div class="form-row"><label class="form-label">Recipient Email</label><input type="email" class="form-input" placeholder="recipient@example.com"></div>
+        <div class="form-row"><label class="form-label">Personal Message</label><textarea class="form-textarea" placeholder="A note to the recipient..."></textarea></div>
+
+        <div style="margin-top:24px;padding-top:24px;border-top:1px solid rgba(201,169,110,0.1)">
+          <div style="font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px">Payment</div>
+          <div class="stripe-mock-row"><span class="label">Card</span><span style="flex:1">•••• •••• •••• ••••</span><span style="font-size:.65rem;color:var(--cream-dim)">MM/YY · CVC</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--cream);padding:10px 0;margin-top:6px"><span>Total</span><span id="gift-total" style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold)">R 3 500.00</span></div>
+        </div>
+
+        <button class="form-submit" onclick="alert('Stripe checkout placeholder — wired to /api/checkout in the Next.js build.')">Pay with Stripe</button>
+        <div class="stripe-badge" style="text-align:center;display:block">Powered by Stripe · 256-bit encryption</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<div class="page" data-page="contact">
+  <div class="page-header">
+    <div class="page-header-eyebrow">Contact</div>
+    <h1 class="page-header-title">A Quiet Word,<br>If You <em>Wish.</em></h1>
+  </div>
+  <section style="padding:80px 0 140px;background:var(--charcoal)">
+    <div class="section-inner">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-block">
+            <div class="contact-icon">✉</div>
+            <div class="info-block-label">Email</div>
+            <div class="info-block-value">hello@emberandoak.co.za<br>reservations@emberandoak.co.za</div>
+          </div>
+          <div class="contact-block">
+            <div class="contact-icon">☎</div>
+            <div class="info-block-label">Telephone</div>
+            <div class="info-block-value">+27 11 000 0000</div>
+            <div style="font-size:.78rem;color:var(--cream-dim);margin-top:6px">Reservations daily, 10h–22h</div>
+          </div>
+          <div class="contact-block">
+            <div class="contact-icon">📍</div>
+            <div class="info-block-label">In Person</div>
+            <div class="info-block-value">Sandton City Mall<br>Level 4, North Atrium<br>Johannesburg, 2196</div>
+          </div>
+          <div class="contact-block">
+            <div class="contact-icon">⌘</div>
+            <div class="info-block-label">Press & Partnerships</div>
+            <div class="info-block-value">press@emberandoak.co.za</div>
+          </div>
+        </div>
+
+        <form class="form-card" onsubmit="handleSubmit(event,'contact-success')">
+          <div class="form-row split">
+            <div><label class="form-label">Name</label><input type="text" class="form-input" required></div>
+            <div><label class="form-label">Email</label><input type="email" class="form-input" required></div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Subject</label>
+            <select class="form-select"><option>General Enquiry</option><option>Reservations</option><option>Private Dining</option><option>Press</option><option>Partnership</option><option>Careers</option></select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" style="min-height:140px" required></textarea>
+          </div>
+          <button type="submit" class="form-submit">Send Message</button>
+          <div id="contact-success" class="form-success">Message received. We will reply personally within one business day.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ ACCOUNT ═══════════════ -->
+<div class="page" data-page="account">
+  <div class="page-header">
+    <div class="page-header-eyebrow">Member Access</div>
+    <h1 class="page-header-title">Sign In to <em>Your</em><br>Reserved Evening.</h1>
+    <p class="page-header-sub">Manage reservations · View your dining history · Save preferences</p>
+  </div>
+  <section style="padding:0 0 140px;background:var(--charcoal)">
+    <div class="section-inner">
+      <div class="account-wrap">
+        <div class="account-tabs">
+          <div class="account-tab active" onclick="switchAccountTab(this,'login')">Sign In</div>
+          <div class="account-tab" onclick="switchAccountTab(this,'register')">Create Account</div>
+        </div>
+
+        <form class="account-form active" data-form="login" onsubmit="handleSubmit(event,'login-success')">
+          <div class="oauth-row">
+            <button type="button" class="oauth-btn">Continue with Google</button>
+            <button type="button" class="oauth-btn">Continue with Apple</button>
+          </div>
+          <div class="divider">or with email</div>
+          <div class="form-row"><label class="form-label">Email</label><input type="email" class="form-input" required></div>
+          <div class="form-row"><label class="form-label">Password</label><input type="password" class="form-input" required></div>
+          <div style="text-align:right;margin-bottom:20px"><a style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-dim);cursor:pointer">Forgot password</a></div>
+          <button type="submit" class="form-submit">Sign In</button>
+          <div id="login-success" class="form-success">Signed in successfully. Welcome back.</div>
+        </form>
+
+        <form class="account-form" data-form="register" onsubmit="handleSubmit(event,'register-success')">
+          <div class="oauth-row">
+            <button type="button" class="oauth-btn">Sign Up with Google</button>
+            <button type="button" class="oauth-btn">Sign Up with Apple</button>
+          </div>
+          <div class="divider">or with email</div>
+          <div class="form-row split">
+            <div><label class="form-label">First Name</label><input type="text" class="form-input" required></div>
+            <div><label class="form-label">Last Name</label><input type="text" class="form-input" required></div>
+          </div>
+          <div class="form-row"><label class="form-label">Email</label><input type="email" class="form-input" required></div>
+          <div class="form-row"><label class="form-label">Password</label><input type="password" class="form-input" required></div>
+          <button type="submit" class="form-submit">Create Account</button>
+          <div id="register-success" class="form-success">Account created. A confirmation has been sent to your email.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ LOCATION ═══════════════ -->
+<div class="page" data-page="location">
+  <div class="page-header" style="background:linear-gradient(180deg,var(--walnut) 0%,var(--charcoal) 100%)">
+    <div class="page-header-eyebrow">Find Us</div>
+    <h1 class="page-header-title">At the Heart<br>of <em>Sandton.</em></h1>
+  </div>
+  <div class="location-page">
+    <div class="section-inner">
+      <div class="location-grid">
+        <div>
+          <div class="section-label">Visit</div>
+          <div class="location-info-list">
+            <div class="location-block">
+              <div class="label">Address</div>
+              <div class="value">Sandton City Mall<br>Level 4, North Atrium</div>
+              <div class="sub">Sandton, Johannesburg, 2196<br>Valet from Level B1</div>
+            </div>
+            <div class="location-block">
+              <div class="label">Reservations</div>
+              <div class="value">+27 11 000 0000</div>
+              <div class="sub">reservations@emberandoak.co.za</div>
+            </div>
+            <div class="location-block">
+              <div class="label">Hours</div>
+              <div class="hours-grid">
+                <div class="hour-row"><span class="day">Mon – Tue</span><span>Closed</span></div>
+                <div class="hour-row"><span class="day">Wednesday</span><span>18h – 23h</span></div>
+                <div class="hour-row"><span class="day">Thursday</span><span>18h – 23h</span></div>
+                <div class="hour-row"><span class="day">Friday</span><span>17h – 00h</span></div>
+                <div class="hour-row"><span class="day">Saturday</span><span>17h – 00h</span></div>
+                <div class="hour-row"><span class="day">Sunday</span><span>12h – 21h</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="map-canvas">
+            <div class="map-grid-overlay"></div>
+            <div class="map-roads">
+              <div class="map-road r1"></div>
+              <div class="map-road r2"></div>
+              <div class="map-road r3"></div>
+              <div class="map-road r4"></div>
+              <div class="map-road r5"></div>
+            </div>
+            <div class="map-attribution">Google Maps · Preview</div>
+            <div class="map-pin">
+              <div class="map-pin-dot"></div>
+              <div class="map-pin-tag">Ember & Oak</div>
+            </div>
+            <div class="map-overlay-card">
+              <div class="map-overlay-text">
+                <div class="l1">Sandton City Mall</div>
+                <div class="l2">Level 4, North Atrium · Johannesburg</div>
+              </div>
+              <button class="map-overlay-btn" onclick="alert('Opens external Google Maps — wired to https://www.google.com/maps/dir/?api=1&destination=... in production')">Get Directions</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">Ember & Oak</div>
+        <p>Johannesburg's most revered steakhouse experience. Forged in fire. Served in silence.</p>
+        <div class="newsletter-row">
+          <input type="email" placeholder="Newsletter email">
+          <button onclick="alert('Newsletter signup placeholder — wired to /api/newsletter')">Join</button>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Experience</h4>
+        <a data-route="menu">The Menu</a>
+        <a data-route="private">Private Dining</a>
+        <a data-route="about">The Chef</a>
+        <a data-route="gallery">Gallery</a>
+        <a data-route="gifts">Gift Cards</a>
+      </div>
+      <div class="footer-col">
+        <h4>Reserve</h4>
+        <a data-route="reservations">Request a Table</a>
+        <a data-route="private">Private Dining</a>
+        <a data-route="account">Member Sign In</a>
+        <a data-route="contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Find Us</h4>
+        <p>Sandton City Mall<br>Level 4, North Atrium<br>Johannesburg, 2196</p>
+        <p style="margin-top:10px">+27 11 000 0000</p>
+        <a data-route="location" style="margin-top:10px;color:var(--gold)">View on Map →</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Ember & Oak. All rights reserved.</div>
+      <div class="footer-tagline">Forged in Fire. Served in Silence.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Router
+  function navigate(route){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    var page=document.querySelector('[data-page="'+route+'"]');
+    if(page){page.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+    document.querySelectorAll('.nav-links a').forEach(a=>{a.classList.toggle('active',a.dataset.route===route);});
+  }
+  document.querySelectorAll('[data-route]').forEach(el=>{
+    el.addEventListener('click',function(e){e.preventDefault();navigate(this.dataset.route);});
+  });
+
+  // Form handler
+  function handleSubmit(e,successId){
+    e.preventDefault();
+    var success=document.getElementById(successId);
+    if(success){success.classList.add('show');setTimeout(function(){success.classList.remove('show');},5000);}
+    e.target.reset();
+  }
+
+  // Account tabs
+  function switchAccountTab(tab,formName){
+    document.querySelectorAll('.account-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.account-form').forEach(f=>f.classList.remove('active'));
+    document.querySelector('[data-form="'+formName+'"]').classList.add('active');
+  }
+
+  // Gift card selection
+  function selectGift(card,amount){
+    document.querySelectorAll('.gift-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    document.getElementById('gift-total').textContent='R '+amount.toLocaleString('en-ZA')+'.00';
+  }
+
+  // Menu category filter (visual only)
+  document.querySelectorAll('.menu-cat-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.menu-cat-btn').forEach(b=>b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
